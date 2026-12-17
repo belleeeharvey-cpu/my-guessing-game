@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Well Do You Know Me?</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Trebuchet MS', Arial, sans-serif;
+    background: linear-gradient(135deg, #e9ddff, #d9edff, #ffffff);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #555477;
+}
+
+.game-container {
+    background: rgba(255,255,255,0.95);
+    width: 100%;
+    max-width: 520px;
+    padding: 35px;
+    border-radius: 25px;
+    box-shadow: 0 10px 35px rgba(132, 123, 190, 0.2);
+    text-align: center;
+}
+
+h1 {
+    color: #9b83d3;
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #829bc7;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.decoration {
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+button {
+    border: none;
+    padding: 13px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.3s;
+    font-weight: bold;
+}
+
+.start-btn, .next-btn, .restart-btn {
+    background: #a991df;
+    color: white;
+    width: 100%;
+    margin-top: 20px;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    opacity: 0.85;
+}
+
+.option-btn {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    background: #edf2ff;
+    color: #6c719e;
+    border: 2px solid #dce5ff;
+    text-align: left;
+    padding: 15px;
+}
+
+.option-btn:hover:not(:disabled) {
+    background: #e5dcff;
+    border-color: #b9a5e9;
+}
+
+.option-btn:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.correct {
+    background: #d9f5e7 !important;
+    border-color: #8bd5b0 !important;
+    color: #377b59;
+}
+
+.wrong {
+    background: #ffe2eb !important;
+    border-color: #efa9c1 !important;
+    color: #a34c70;
+}
+
+.progress-container {
+    background: #e9eaff;
+    height: 10px;
+    border-radius: 20px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #b49be8, #9cccf4);
+    transition: 0.4s;
+}
+
+.question-number {
+    color: #9b83d3;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.question {
+    font-size: 20px;
+    color: #62678f;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.score {
+    color: #8b80c2;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.result-emoji {
+    font-size: 60px;
+    margin: 15px;
+}
+
+.result-message {
+    font-size: 18px;
+    color: #8d80c4;
+    margin: 20px 0;
+}
+
+.hidden {
+    display: none;
+}
+
+.footer {
+    margin-top: 25px;
+    color: #a3a3c1;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <!-- START SCREEN -->
+    <div id="start-screen">
+
+        <div class="decoration">☁️ 💜 🦋</div>
+
+        <h1>How Well Do You Know Me?</h1>
+
+        <p class="subtitle">
+            Let's see how much you really know about me!
+        </p>
+
+        <p style="color:#8586a9; line-height:1.7;">
+            Get ready to answer questions about my
+            personality, favorites, hobbies, and life.
+            <br><br>
+            Are you ready to play?
+        </p>
+
+        <button class="start-btn" onclick="startGame()">
+            START GAME ♡
+        </button>
+
+    </div>
+
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="hidden">
+
+        <h1>Little Quiz Time! 💜</h1>
+
+        <p class="question-number" id="question-number"></p>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <h2 class="question" id="question"></h2>
+
+        <div id="options"></div>
+
+        <p class="score" id="score">
+            Score: 0
+        </p>
+
+        <button
+            class="next-btn hidden"
+            id="next-btn"
+            onclick="nextQuestion()">
+            NEXT QUESTION →
+        </button>
+
+    </div>
+
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="hidden">
+
+        <div class="result-emoji" id="result-emoji">🎉</div>
+
+        <h1>Quiz Completed!</h1>
+
+        <h2 id="final-score"></h2>
+
+        <p class="result-message" id="result-message"></p>
+
+        <p style="color:#9292b2; line-height:1.6;">
+            Thank you for playing my little guessing game!
+            Hope you enjoyed it! ♡
+        </p>
+
+        <button class="restart-btn" onclick="restartGame()">
+            PLAY AGAIN ↻
+        </button>
+
+    </div>
+
+    <div class="footer">
+        Made with ♡ by Belle🤪
+    </div>
+
+</div>
+
+
+<script>
+
+// CHANGE THESE SAMPLE QUESTIONS
+// Replace the choices and correct answers with your own!
+
+const questions = [
+
+    {
+        question: "What is my favorite color?",
+        options: ["Lavender", "Baby Blue", "Pink", "Black"],
+        answer: 0
+    },
+
+    {
+        question: "What do I usually enjoy doing during my free time?",
+        options: ["Sleeping", "Watching movies", "Traveling", "All of these"],
+        answer: 3
+    },
+
+    {
+        question: "Which best describes my personality?",
+        options: ["Shy", "Funny", "Sweet", "A mix of everything"],
+        answer: 3
+    },
+
+    {
+        question: "What is my dream destination?",
+        options: ["Japan", "South Korea", "Paris", "Switzerland"],
+        answer: 3
+    },
+
+    {
+        question: "What kind of food do I prefer?",
+        options: ["Sweet food", "Spicy food", "Fast food", "It depends on my mood"],
+        answer: 3
+    },
+
+    {
+        question: "What makes me happy?",
+        options: ["Receiving gifts", "Spending time with loved ones", "Traveling", "All of these"],
+        answer: 3
+    },
+
+    {
+        question: "Which describes my dream lifestyle?",
+        options: ["Travel around the world", "Live peacefully", "Become successful", "All of these"],
+        answer: 3
+    },
+
+    {
+        question: "What do I value the most?",
+        options: ["Family", "Friends", "Happiness", "All of these"],
+        answer: 3
+    },
+
+    {
+        question: "What is something I cannot live without?",
+        options: ["My phone", "Music", "Food", "Sleep"],
+        answer: 3
+    },
+
+    {
+        question: "How well do you think you know me?",
+        options: ["Very well!", "A little bit", "Not really", "I am still learning!"],
+        answer: 0
+    }
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+
+// START GAME
+function startGame() {
+
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("result-screen").classList.add("hidden");
+    document.getElementById("quiz-screen").classList.remove("hidden");
+
+    showQuestion();
+}
+
+
+// DISPLAY QUESTION
+function showQuestion() {
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("question-number").innerText =
+        "QUESTION " + (currentQuestion + 1) + " OF " + questions.length;
+
+    document.getElementById("question").innerText = q.question;
+
+    document.getElementById("score").innerText =
+        "Score: " + score;
+
+    document.getElementById("progress-bar").style.width =
+        (currentQuestion / questions.length * 100) + "%";
+
+    document.getElementById("next-btn").classList.add("hidden");
+
+    const optionsContainer = document.getElementById("options");
+
+    optionsContainer.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.innerText = option;
+        button.className = "option-btn";
+
+        button.onclick = () => selectAnswer(index, button);
+
+        optionsContainer.appendChild(button);
+
+    });
+
+}
+
+
+// CHECK ANSWER
+function selectAnswer(selected, button) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const correctAnswer = questions[currentQuestion].answer;
+
+    const buttons = document.querySelectorAll(".option-btn");
+
+    buttons.forEach((btn, index) => {
+
+        btn.disabled = true;
+
+        if (index === correctAnswer) {
+            btn.classList.add("correct");
+        }
+
+    });
+
+    if (selected === correctAnswer) {
+
+        score++;
+
+    } else {
+
+        button.classList.add("wrong");
+
+    }
+
+    document.getElementById("score").innerText =
+        "Score: " + score;
+
+    document.getElementById("next-btn").classList.remove("hidden");
+
+}
+
+
+// NEXT QUESTION
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        showQuestion();
+
+    } else {
+
+        showResult();
+
+    }
+
+}
+
+
+// SHOW FINAL RESULT
+function showResult() {
+
+    document.getElementById("quiz-screen").classList.add("hidden");
+
+    document.getElementById("result-screen").classList.remove("hidden");
+
+    document.getElementById("progress-bar").style.width = "100%";
+
+    document.getElementById("final-score").innerText =
+        "Your Score: " + score + " / " + questions.length;
+
+    let message = "";
+    let emoji = "";
+
+    if (score === 10) {
+
+        message = "WOW! You know me so well! You're definitely someone special! 💜";
+        emoji = "🏆";
+
+    } else if (score >= 8) {
+
+        message = "Amazing! You know almost everything about me! 🦋";
+        emoji = "🌸";
+
+    } else if (score >= 5) {
+
+        message = "Not bad! You know me pretty well! Keep learning about me! 💙";
+        emoji = "✨";
+
+    } else {
+
+        message = "Oops! Looks like you still have a lot to learn about me! Haha! ☁️";
+        emoji = "🥺";
+
+    }
+
+    document.getElementById("result-message").innerText = message;
+
+    document.getElementById("result-emoji").innerText = emoji;
+
+}
+
+
+// RESTART GAME
+function restartGame() {
+
+    document.getElementById("result-screen").classList.add("hidden");
+
+    startGame();
+
+}
+
+</script>
+
+</body>
+</html>
